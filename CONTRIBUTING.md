@@ -5,13 +5,15 @@ Use Python 3.11 or newer. Keep all runtime files in [the skill folder](skills/ai
 ## Run the checks
 
 1. In the repository root, run `python -m unittest discover -s tests -v`. GitHub Actions runs the suite on Windows, macOS and Linux.
-2. To exercise browser exports, install Playwright and Chromium as shown in the [README](README.md#export-on-your-computer). Run the tests again.
+2. To exercise browser exports, install Playwright and Chromium as shown in the [README](README.md#export-on-your-computer). Set the `AI_REVIEW_BROWSER_TESTS` environment variable to `1` before running the tests again.
 3. If you change a price, give it an effective date and a link to the provider's announcement or pricing page. Test activity on both sides of any price change. Keep unknown prices unknown.
 4. If you change the report, regenerate the example from [its fictional summary](examples/example-summary.json). Check it at phone width, in English and Dutch, and with HTML, PDF and PNG selected together.
 
    ```sh
-   python skills/ai-year-in-review/scripts/report.py --summary examples/example-summary.json --output-dir dist --format html --format pdf --format png
+   python skills/ai-year-in-review/scripts/report.py --summary examples/example-summary.json --output-dir dist --format html --format pdf --format png --title "AI Year in Review · Fictional example"
    ```
+
+   Rename the generated HTML file to `example-report.html` for the release.
 
 ## Build and check a release
 
