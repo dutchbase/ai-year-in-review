@@ -1,0 +1,7 @@
+{
+  "name": "ai-year-in-review",
+  "version": "0.1.0",
+  "description": "Review your local Claude Code and Codex usage for a calendar year.",
+  "author": {"name": "dutchbase"},
+  "license": "MIT"
+}

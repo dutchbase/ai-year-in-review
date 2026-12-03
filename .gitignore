@@ -1,0 +1,7 @@
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+ai-year-in-review.zip
+summary.json
+output/

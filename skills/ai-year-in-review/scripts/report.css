@@ -1,0 +1,135 @@
+:root {
+  color-scheme: light;
+  --canvas: #e6e5dc;
+  --paper: #f9f8f0;
+  --ink: #19251f;
+  --forest: #172f25;
+  --muted: #4c5b51;
+  --line: #c8cec2;
+  --accent: #c5e567;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 16px/1.5 system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+main { width: min(100% - 32px, 720px); margin: 32px auto; }
+.card {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  min-height: 620px;
+  padding: 48px;
+  background: var(--paper);
+  border-top: 8px solid var(--accent);
+  overflow-wrap: anywhere;
+}
+.card + .card { margin-top: 16px; }
+.card-header { display: flex; align-items: baseline; gap: 18px; margin-bottom: 32px; }
+.card-header p { margin: 0; }
+.brand { font: 600 14px/1.4 system-ui, sans-serif; }
+.card h2 { margin: 0 0 24px; font-size: 41px; line-height: 1.05; letter-spacing: -.04em; }
+.cover {
+  background: var(--forest);
+  color: var(--paper);
+  isolation: isolate;
+}
+.cover::before {
+  content: "";
+  position: absolute;
+  inset: 20px 20px auto auto;
+  width: 48%;
+  height: 245px;
+  opacity: .44;
+  z-index: -1;
+  background: repeating-linear-gradient(130deg, transparent 0 14px, var(--accent) 15px 16px);
+  mask-image: radial-gradient(ellipse at top right, black 5%, transparent 72%);
+}
+.cover h1 {
+  margin: 14px 0 24px;
+  max-width: 13ch;
+  font-size: clamp(42px, 8vw, 78px);
+  font-weight: 720;
+  line-height: .96;
+  letter-spacing: -.055em;
+}
+.cover .period { margin: 0 0 36px; }
+.cover .period dt { font-weight: 620; }
+.cover .period dd { margin: 4px 0 0; }
+.cover .metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid #6f8373;
+  gap: 0 18px;
+}
+.cover .metrics div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  padding: 14px 0;
+  border-color: #6f8373;
+}
+.cover .metrics div:first-child {
+  grid-column: 1 / -1;
+  padding: 18px;
+  margin-top: 12px;
+  background: var(--paper);
+  color: var(--forest);
+}
+.cover .metrics dd { margin-left: 0; font-size: 37px; letter-spacing: -.04em; }
+.cover .metrics div:first-child dd { font-size: clamp(42px, 8vw, 72px); }
+.metrics { margin: 0; }
+.metrics div {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 9px 0;
+  line-height: 1.2;
+  border-bottom: 1px solid var(--line);
+  gap: 5px 16px;
+  break-inside: avoid;
+}
+.metrics dd { flex-shrink: 0; max-width: 65%; margin: 0; font-weight: 670; }
+.breakdown .metrics div { padding: 11px 0; }
+.breakdown h3 { margin: 24px 0 4px; font-size: 22px; letter-spacing: -.025em; }
+.list { list-style: none; padding: 0; margin: 0; }
+.list li { padding: 14px 0; border-top: 1px solid var(--line); break-inside: avoid; }
+.list li:last-child { border-bottom: 1px solid var(--line); }
+.list h3 { margin: 0 0 6px; font-size: 21px; line-height: 1.17; }
+.list .model { padding-inline-start: 24px; }
+.list .model h3 { font-weight: 560; }
+.list p { margin: 0; color: var(--muted); line-height: 1.35; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px 17px; margin: 0; color: var(--muted); }
+.tags div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 5px; }
+.tags dd { margin: 0; color: var(--ink); font-weight: 620; }
+.note { margin: 12px 0 0; color: var(--muted); }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: .15em; }
+footer {
+  display: flex;
+  padding-top: 24px;
+  margin-top: auto;
+  font-size: 13px;
+  font-weight: 620;
+}
+@media (max-width: 480px) {
+  main { width: 100%; margin: 0; }
+  .card { padding: 24px; min-height: 0; }
+  .card h2 { font-size: 33px; }
+  .card-header { margin-bottom: 24px; }
+  .metrics dd { max-width: 55%; text-align: end; }
+  .cover .metrics dd { max-width: 100%; text-align: start; }
+}
+.export body { background: white; }
+.export main { width: 720px; margin: 0; }
+.export .card { width: 720px; height: 900px; margin: 0; }
+@page { size: 720px 900px; margin: 0; }
+@media print {
+  html { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  main { width: 720px; margin: 0; }
+  .card { width: 720px; min-height: 900px; margin: 0; break-after: page; break-inside: avoid; }
+  .card + .card { margin-top: 0; }
+  .card:last-child { break-after: auto; }
+}

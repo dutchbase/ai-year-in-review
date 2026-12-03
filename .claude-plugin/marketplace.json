@@ -1,0 +1,12 @@
+{
+  "name": "ai-year-in-review",
+  "owner": {"name": "dutchbase"},
+  "metadata": {"description": "Review your local Claude Code and Codex usage for a calendar year."},
+  "plugins": [
+    {
+      "name": "ai-year-in-review",
+      "source": "./",
+      "description": "Review your local Claude Code and Codex usage for a calendar year."
+    }
+  ]
+}

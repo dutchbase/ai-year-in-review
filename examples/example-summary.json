@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "year": 2026,
+  "period": {"start": "2026-02-04", "end": "2026-11-28"},
+  "totals": {
+    "sessions": 386,
+    "subagent_sessions": 79,
+    "projects": 4,
+    "active_days": 146,
+    "longest_streak": 12,
+    "tokens": {"input": 6500000, "cache_read": 19400000, "cache_write": 900000, "output": 2550000}
+  },
+  "agents": [
+    {
+      "name": "Claude Code",
+      "sessions": 248,
+      "subagent_sessions": 31,
+      "tokens": {"input": 2400000, "cache_read": 11800000, "cache_write": 900000, "output": 1100000},
+      "models": [
+        {
+          "name": "claude-sonnet-4-5-20250929",
+          "tokens": {"input": 2400000, "cache_read": 11800000, "cache_write": 900000, "output": 1100000}
+        }
+      ]
+    },
+    {
+      "name": "Codex",
+      "sessions": 138,
+      "subagent_sessions": 48,
+      "tokens": {"input": 4100000, "cache_read": 7600000, "cache_write": null, "output": 1450000},
+      "models": [
+        {
+          "name": "gpt-5.2-codex",
+          "tokens": {"input": 4100000, "cache_read": 7600000, "cache_write": null, "output": 1450000}
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {"name": "Project 1", "sessions": 149, "subagent_sessions": 38},
+    {"name": "Project 2", "sessions": 104, "subagent_sessions": 19},
+    {"name": "Project 3", "sessions": 62, "subagent_sessions": 12},
+    {"name": "Project 4", "sessions": 33, "subagent_sessions": 3}
+  ],
+  "sources": [
+    {"name": "Claude Code projects", "status": "found", "files": 279, "recognized_files": 279, "issues": 0},
+    {"name": "Codex sessions", "status": "partial", "files": 186, "recognized_files": 186, "issues": 2},
+    {"name": "Codex archives", "status": "missing", "files": 0, "recognized_files": 0, "issues": 0}
+  ],
+  "cost": {
+    "currency": "USD",
+    "estimated_api_value": 56.045,
+    "priced_tokens": 28450000,
+    "total_tokens": 29350000,
+    "coverage": 0.9693356,
+    "rate_date": "2026-12-03",
+    "exchange_rate": null,
+    "actual_spend": {"amount": 164.0, "currency": "EUR"},
+    "pricing_sources": [
+      "https://platform.claude.com/docs/en/about-claude/pricing",
+      "https://developers.openai.com/api/docs/pricing"
+    ]
+  }
+}
