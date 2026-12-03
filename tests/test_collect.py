@@ -52,17 +52,12 @@ class CollectTest(unittest.TestCase):
         return json.loads(dest.read_text(encoding="utf-8"))
 
     def test_codex_merges_archive_and_tracks_requests_across_year_and_models(self):
-        before = "2026-01-01T04:30:00Z"
-        after = "2026-01-01T05:30:00Z"
-        later = "2026-01-02T12:00:00Z"
-        if os.name == "nt":
-            # Windows uses the system time zone instead of the process TZ setting.
-            from datetime import datetime, timezone
-            before, after, later = [
-                value.astimezone(timezone.utc).isoformat()
-                for value in (datetime(2025, 12, 31, 23, 30),
-                              datetime(2026, 1, 1, 0, 30), datetime(2026, 1, 2, 12))
-            ]
+        # Generate UTC timestamps in the same process environment as the scanner.
+        before, after, later = subprocess.check_output([
+            sys.executable, "-c", "from datetime import datetime, timezone\n"
+            "for stamp in ((2025, 12, 31, 23, 30), (2026, 1, 1, 0, 30), (2026, 1, 2, 12)):\n"
+            "    print(datetime(*stamp).astimezone(timezone.utc).isoformat())"
+        ], env=self.env, text=True).splitlines()
         meta = codex("session_meta", before, id="private-id", cwd=r"C:\Users\Private\project",
                      model="gpt-5.2-codex")
         first = count(before, (100, 25, 50))
@@ -149,6 +144,16 @@ class CollectTest(unittest.TestCase):
                  codex("session_meta", day, id="root", cwd=project))
         report = self.collect("--only-project", "project", "--include-project-names")
         self.assertEqual(report["projects"], [{"name": "project", "sessions": 1, "subagent_sessions": 0}])
+
+    @unittest.skipIf(os.name == "nt", "Windows symlinks may require administrator privileges")
+    def test_relative_scope_matches_recorded_path_through_symlink(self):
+        target = self.root / "target"
+        target.mkdir()
+        alias = self.root / "project"
+        alias.symlink_to(target, target_is_directory=True)
+        day = "2026-04-04T11:00:00Z"
+        self.log("codex/sessions/log.jsonl", codex("session_meta", day, id="root", cwd=str(alias)))
+        self.assertEqual(self.collect("--only-project", "project")["totals"]["sessions"], 1)
 
     def test_codex_first_total_only_snapshot_requires_in_year_baseline(self):
         before = "2025-12-30T12:00:00Z"

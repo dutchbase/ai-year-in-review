@@ -55,7 +55,8 @@ def directory(value, *, resolve_relative=False):
         return PurePosixPath(posixpath.normpath(value))
     if resolve_relative:
         try:
-            return directory(str(Path(value).expanduser().resolve()))
+            # Keep the path spelling used in the logs, including directory aliases.
+            return directory(str(Path(value).expanduser().absolute()))
         except (OSError, RuntimeError):
             return None
     return None
