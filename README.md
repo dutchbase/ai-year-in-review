@@ -8,11 +8,11 @@ See how you used Claude Code and Codex over a calendar year. Review the numbers,
 | --- | --- |
 | **Claude Code 2.1.275 or later** | Paste `/plugin install ai-year-in-review --marketplace dutchbase/ai-year-in-review` into Claude Code and confirm. Start with `/ai-year-in-review:ai-year-in-review`. |
 | **Earlier Claude Code** | Run `/plugin marketplace add dutchbase/ai-year-in-review`, then `/plugin install ai-year-in-review@ai-year-in-review`. Start with `/ai-year-in-review:ai-year-in-review`. |
-| **Codex** | Paste `$skill-installer https://github.com/dutchbase/ai-year-in-review/tree/v0.1.0/skills/ai-year-in-review` into Codex. Start a new session and run `$ai-year-in-review`. |
-| **Claude in the browser** | Download the [skill ZIP](https://github.com/dutchbase/ai-year-in-review/releases/download/v0.1.0/ai-year-in-review.zip). In Claude, go to **Plugins → Add → Upload plugin**. This dialog also accepts skills. If your sidebar still says Customize, go to **Customize → Skills → + → Upload a skill**. Enable code execution in **Settings → Capabilities** if needed. Ask “Make my AI year in review.” |
-| **ChatGPT with Skills** | Download the [skill ZIP](https://github.com/dutchbase/ai-year-in-review/releases/download/v0.1.0/ai-year-in-review.zip). Go to **Plugins → Skills → Add → Upload from your computer**. Ask “Make my AI year in review.” Your plan and workspace settings control access. |
+| **Codex** | Paste `$skill-installer https://github.com/dutchbase/ai-year-in-review/tree/v0.1.1/skills/ai-year-in-review` into Codex. Start a new session and run `$ai-year-in-review`. |
+| **Claude in the browser** | Download the [skill ZIP](https://github.com/dutchbase/ai-year-in-review/releases/download/v0.1.1/ai-year-in-review.zip). In Claude, go to **Plugins → Add → Upload plugin**. This dialog also accepts skills. If your sidebar still says Customize, go to **Customize → Skills → + → Upload a skill**. Enable code execution in **Settings → Capabilities** if needed. Ask “Make my AI year in review.” |
+| **ChatGPT with Skills** | Download the [skill ZIP](https://github.com/dutchbase/ai-year-in-review/releases/download/v0.1.1/ai-year-in-review.zip). Go to **Plugins → Skills → Add → Upload from your computer**. Ask “Make my AI year in review.” Your plan and workspace settings control access. |
 | **ChatGPT without Skills** | Use [the copyable prompt below](#use-chatgpt-without-skills). |
-| **Other agents** | With a recent GitHub CLI, run `gh skill install dutchbase/ai-year-in-review ai-year-in-review --agent AGENT --scope user`. Replace `AGENT` with your agent's name from the [supported list](https://cli.github.com/manual/gh_skill_install). For a manual install, extract the [skill ZIP](https://github.com/dutchbase/ai-year-in-review/releases/download/v0.1.0/ai-year-in-review.zip) and copy the `ai-year-in-review` folder into your agent's skills directory. |
+| **Other agents** | With a recent GitHub CLI, run `gh skill install dutchbase/ai-year-in-review ai-year-in-review --agent AGENT --scope user`. Replace `AGENT` with your agent's name from the [supported list](https://cli.github.com/manual/gh_skill_install). For a manual install, extract the [skill ZIP](https://github.com/dutchbase/ai-year-in-review/releases/download/v0.1.1/ai-year-in-review.zip) and copy the `ai-year-in-review` folder into your agent's skills directory. |
 
 [Claude Code plugin instructions](https://code.claude.com/docs/en/plugins/install#add-a-marketplace-and-install-in-one-command) · [Codex skill installer](https://github.com/openai/codex/tree/main/codex-rs/skills/src/assets/samples/skill-installer) · [Claude Plugins page](https://support.claude.com/en/articles/17740565-manage-plugins-skills-and-connectors-from-one-plugins-page) · [Claude custom skills](https://support.claude.com/en/articles/12512198-how-to-create-custom-skills) · [Skills in ChatGPT](https://help.openai.com/en/articles/20001066-skills-in-chatgpt)
 
@@ -24,14 +24,14 @@ See how you used Claude Code and Codex over a calendar year. Review the numbers,
 | Claude in the browser | Upload the summary you made and reviewed on your computer. | HTML or a Claude Artifact. Use local export for PDF or PNG if the browser session lacks the tools. |
 | ChatGPT or another hosted agent | Upload the summary you made and reviewed on your computer. | HTML. Use local export for PDF or PNG if the session lacks the tools. |
 
-Try the [fictional HTML report](https://github.com/dutchbase/ai-year-in-review/releases/download/v0.1.0/example-report.html) or inspect its [example summary](examples/example-summary.json).
+Try the [fictional HTML report](https://github.com/dutchbase/ai-year-in-review/releases/download/v0.1.1/example-report.html) or inspect its [example summary](examples/example-summary.json).
 
 ## Collect on your computer
 
 Your local agent can do this for you. To collect the numbers yourself, follow these steps.
 
 1. Install [Python](https://www.python.org/downloads/) 3.11 or newer on Windows, macOS or Linux.
-2. Download and extract the [skill ZIP](https://github.com/dutchbase/ai-year-in-review/releases/download/v0.1.0/ai-year-in-review.zip).
+2. Download and extract the [skill ZIP](https://github.com/dutchbase/ai-year-in-review/releases/download/v0.1.1/ai-year-in-review.zip).
 3. Open a terminal in the extracted `ai-year-in-review` folder.
 4. Run this command to create `summary.json` in that folder. Use `py -3` on Windows or `python3` on macOS and Linux if your terminal cannot find `python`.
 
@@ -61,7 +61,7 @@ The scanner uses the current calendar year and your computer's time zone. Add `-
    python -m playwright install chromium
    ```
 
-3. Run this command to put the report files in the `output` folder. Keep the `--format` options for the files you want. HTML by itself needs only Python.
+3. Run this command to put the report files in the `output` folder. For another export, replace `output` with a new folder name. Keep the `--format` options for the files you want. HTML by itself needs only Python.
 
    ```sh
    python scripts/report.py --summary summary.json --output-dir output --format html --format pdf --format png
@@ -71,13 +71,15 @@ The scanner uses the current calendar year and your computer's time zone. Add `-
 
 The report uses English by default. Add `--language nl` for Dutch. Set a custom title with `--title "My AI Year"` or a brand color with `--accent "#285A4C"`. The local exporter uses the same figures in every format. HTML opens without an internet connection.
 
+Reports leave out log sources and pricing sources. Add `--include-projects` if you want project counts and a breakdown. Money amounts appear with two decimal places. Use the PNG cards for social media.
+
 ## Use ChatGPT without Skills
 
 1. Make and review your `summary.json` on your computer.
 2. Upload that file to a new chat.
 3. Paste this prompt.
 
-> Make my AI year in review from the attached summary.json. Use the language I write in, or English if unclear. First show the measured dates, session and project counts, streak, token use by agent and model, missing sources and price coverage. Treat null as unknown. Use only the measured figures. Label the API estimate as API value and show actual spending separately if supplied. Then ask which files I want. Offer standalone offline HTML, PDF and 2160 × 2700 PNG cards and let me pick several. Use the same figures and units in all formats. If PDF or PNG is unavailable, give me the HTML and the local export steps at https://github.com/dutchbase/ai-year-in-review#export-on-your-computer.
+> Make my AI year in review from the attached summary.json. Use the language I write in, or English if unclear. First show the measured dates, session counts, streak, token use by agent and model, and price coverage. Treat null as unknown. Use only the measured figures. Label the API estimate as API value and show actual spending separately if supplied. Display money amounts with exactly two decimal places. Leave out log and pricing sources. Then ask which files I want. Offer standalone offline HTML, PDF and 2160 × 2700 PNG cards and let me pick several. Suggest PNG for social media. Leave out project counts, entries and names from all files unless I explicitly ask for projects. Use the same figures and units in all formats. If PDF or PNG is unavailable, give me the HTML and the local export steps at https://github.com/dutchbase/ai-year-in-review#export-on-your-computer.
 
 ## Privacy and coverage
 

@@ -8,11 +8,10 @@ import json
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
-from urllib.parse import urlsplit
 
 
 TOKEN_KEYS = ("input", "cache_read", "cache_write", "output")
-ACTIVITY_KEYS = ("sessions", "subagent_sessions", "projects", "active_days", "longest_streak")
+ACTIVITY_KEYS = ("sessions", "subagent_sessions", "active_days", "longest_streak")
 ASSETS = Path(__file__).parent
 ROWS_PER_CARD = 6
 
@@ -26,8 +25,9 @@ def read_json(path):
 
 
 class Report:
-    def __init__(self, summary, language, translation=None, title=None, accent=None):
+    def __init__(self, summary, language, translation=None, title=None, accent=None, *, include_projects=False):
         self.summary = summary
+        self.include_projects = include_projects
         self.year = summary["year"]
         self.language = language
         catalogs = read_json(ASSETS / "report_labels.json")
@@ -80,8 +80,7 @@ class Report:
     def money(self, amount, currency):
         if amount is None or not currency:
             return self.label("unknown")
-        precision = max(2, min(9, -Decimal(str(amount)).normalize().as_tuple().exponent))
-        return f'<bdi>{self.number(amount, precision)} {text(currency)}</bdi>'
+        return f'<bdi>{self.number(amount, 2)} {text(currency)}</bdi>'
 
     def metrics(self, pairs, css_class="metrics"):
         fields = "".join(
@@ -96,10 +95,11 @@ class Report:
         period = self.summary["period"]
         start, end = [self.display(period.get(key)) for key in ("start", "end")]
         dates = start if start == end else f"{start} – {end}"
+        keys = (*ACTIVITY_KEYS, "projects") if self.include_projects else ACTIVITY_KEYS
         return (
             f"<h1>{self.title}</h1>"
             f'<dl class="period"><dt>{self.label("period")}</dt><dd>{dates}</dd></dl>'
-            f'{self.metrics(self.counters(self.summary["totals"], ACTIVITY_KEYS))}'
+            f'{self.metrics(self.counters(self.summary["totals"], keys))}'
         )
 
     def breakdown(self):
@@ -133,19 +133,8 @@ class Report:
         detail = self.metrics(activity + totals, "tags") if activity or totals else ""
         return f'<li class="{"model" if model else "record"}">{name}{detail}</li>'
 
-    def source_row(self, source):
-        status = source.get("status")
-        status_label = self.label(status) if status in ("found", "partial", "missing", "empty") else self.label("unknown")
-        fields = self.counters(source, (key for key in ("files", "recognized_files", "issues") if key in source))
-        return (
-            f'<li><h3><bdi>{self.display(source.get("name"))}</bdi></h3><p>{status_label}</p>'
-            f'{self.metrics(fields, "tags") if fields else ""}</li>'
-        )
-
-    def list_cards(self, heading_key, rows, note=None):
+    def list_cards(self, heading_key, rows):
         heading = f"<h2>{self.label(heading_key)}</h2>"
-        if note:
-            heading += f'<p class="note">{self.label(note)}</p>'
         if not rows:
             yield f'{heading}<p class="note">{self.label("none")}</p>'
         for start in range(0, len(rows), ROWS_PER_CARD):
@@ -164,22 +153,9 @@ class Report:
                 agents.append(self.usage_row(item, model=True))
         for card in self.list_cards("agents", agents):
             yield ("", card)
-        for card in self.list_cards("projects", [self.usage_row(item) for item in self.summary["projects"]]):
-            yield ("", card)
-        sources = [self.source_row(source) for source in self.summary["sources"]]
-        for card in self.list_cards("sources", sources, note="local_notice"):
-            yield ("", card)
-        references = []
-        for reference in self.summary["cost"].get("pricing_sources", []):
-            try:
-                url = urlsplit(reference) if isinstance(reference, str) else None
-            except ValueError:
-                continue
-            if url and url.scheme == "https" and url.hostname:
-                safe_url = text(reference)
-                references.append(f'<li><a href="{safe_url}">{safe_url}</a></li>')
-        if references:
-            for card in self.list_cards("pricing_sources", references):
+        if self.include_projects:
+            projects = [self.usage_row(item) for item in self.summary["projects"]]
+            for card in self.list_cards("projects", projects):
                 yield ("", card)
 
     def html(self):
@@ -265,6 +241,7 @@ def main():
     parser.add_argument("--translation", type=Path, help="JSON file with custom report labels and number separators.")
     parser.add_argument("--title", help="Optional title from the user's brand.")
     parser.add_argument("--accent", help="Optional brand color in #RRGGBB format.")
+    parser.add_argument("--include-projects", action="store_true", help="Add project counts and the project breakdown.")
     args = parser.parse_args()
     formats = set(args.format or ["html"])
     if not re.fullmatch(r"[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*", args.language):
@@ -276,7 +253,8 @@ def main():
         if summary.get("schema_version") != 1 or type(summary.get("year")) is not int:
             raise ValueError("Use a summary.json file with schema_version 1 and a year.")
         translation = read_json(args.translation) if args.translation else None
-        report = Report(summary, args.language, translation, args.title, args.accent)
+        report = Report(summary, args.language, translation, args.title, args.accent,
+                        include_projects=args.include_projects)
         html = report.html()
         stem = f"ai-year-in-review-{report.year}"
         args.output_dir.mkdir(parents=True, exist_ok=True)

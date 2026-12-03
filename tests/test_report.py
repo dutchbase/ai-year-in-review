@@ -26,9 +26,10 @@ SUMMARY = {
         }}],
     }],
     'projects': [{'name': 'My <script>alert(1)</script>', 'sessions': 12345, 'subagent_sessions': 14}],
-    'sources': [{'name': 'Codex', 'status': 'partial'}, {'name': 'Claude Code', 'status': 'missing'}],
+    'sources': [{'name': 'Example archive', 'status': 'partial'}],
     'cost': {'currency': 'USD', 'estimated_api_value': None, 'priced_tokens': 0,
              'total_tokens': 4800, 'rate_date': '2025-07-14',
+             'pricing_sources': ['https://example.com/rates'],
              'actual_spend': {'amount': 19.95, 'currency': 'EUR'}},
 }
 
@@ -49,15 +50,22 @@ class ReportTests(unittest.TestCase):
             check=True, capture_output=True, text=True, timeout=60,
         )
 
-    def test_html_is_standalone_localized_and_escapes_summary(self):
+    def test_default_html_is_standalone_localized_and_ready_to_share(self):
         self.render('--format', 'html', '--language', 'nl', '--title', 'Mijn overzicht')
         html = (self.output / 'ai-year-in-review-2025.html').read_text(encoding='utf-8')
-        for value in ('lang="nl"', 'Mijn overzicht', '12.345', 'Onbekend', '19,95', 'made-up-model',
-                      'Ontbreekt', 'Gedeeltelijk', '2025-07-14', '&lt;script&gt;'):
+        for value in ('lang="nl"', 'Mijn overzicht', '12.345', 'Onbekend', '19,95', 'made-up-model', '2025-07-14'):
             self.assertIn(value, html)
         self.assertIn("default-src 'none'", html)
-        self.assertNotIn('<script>', html)
-        self.assertNotIn('https://', html)
+        for value in ('Projecten', 'alert(1)', 'Logbronnen', 'Example archive', 'Prijsbronnen', 'https://'):
+            self.assertNotIn(value, html)
+
+    def test_only_projects_can_be_added_to_a_report(self):
+        self.render('--include-projects')
+        html = (self.output / 'ai-year-in-review-2025.html').read_text(encoding='utf-8')
+        self.assertIn('<dt>Projects</dt><dd>1</dd>', html)
+        self.assertIn('My &lt;script&gt;', html)
+        for value in ('<script>', 'Log sources', 'Example archive', 'Pricing sources', 'https://'):
+            self.assertNotIn(value, html)
 
     def test_empty_collection_has_no_invented_dates_or_costs(self):
         empty = dict(SUMMARY, period={'start': None, 'end': None}, agents=[], projects=[], sources=[])
@@ -83,12 +91,14 @@ class ReportTests(unittest.TestCase):
         for value in ('lang="fr-CA"', 'Rapport annuel', 'Séances', '12 345', '19,95', '--accent: #0430bd'):
             self.assertIn(value, html)
 
-    def test_api_estimates_below_one_cent_retain_the_measured_amount(self):
-        precise = dict(SUMMARY, cost=dict(SUMMARY['cost'], estimated_api_value=0.000172, coverage=None))
+    def test_money_uses_two_decimal_places(self):
+        precise = dict(SUMMARY, cost=dict(SUMMARY['cost'], estimated_api_value=2777.196308605,
+                                         actual_spend={'amount': 0.000172, 'currency': 'EUR'}, coverage=None))
         self.summary.write_text(json.dumps(precise), encoding='utf-8')
         self.render()
         html = (self.output / 'ai-year-in-review-2025.html').read_text(encoding='utf-8')
-        self.assertIn('0.000172 USD', html)
+        self.assertIn('2,777.20 USD', html)
+        self.assertIn('0.00 EUR', html)
         self.assertIn('Share of recorded tokens with a price</dt><dd>Unknown', html)
 
     @unittest.skipUnless(os.environ.get('AI_REVIEW_BROWSER_TESTS') == '1', 'requires Playwright Chromium')
@@ -99,7 +109,7 @@ class ReportTests(unittest.TestCase):
         self.assertIn('12,345', html.read_text(encoding='utf-8'))
         self.assertEqual(pdf.read_bytes()[:5], b'%PDF-')
         cards = sorted(self.output.glob('*.png'))
-        self.assertEqual(len(cards), 5)
+        self.assertEqual(len(cards), 3)
         for card in cards:
             self.assertEqual(struct.unpack('>II', card.read_bytes()[16:24]), (2160, 2700))
 

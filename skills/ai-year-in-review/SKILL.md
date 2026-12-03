@@ -23,18 +23,20 @@ Use the user's language throughout the conversation and the report. Default to E
 
 ## 2. Show the figures and ask what to export
 
-Show the measured dates, sessions, subagent sessions, projects, active days, longest streak and token counts. Include the breakdown by agent and model. Explain missing or partial sources and how many measured tokens are covered by the rate table. Give the rate date, currency and exchange rate when supplied. Label the estimate as API value. Show actual spending only when supplied. Use “Unknown” in the user's language for unavailable counts. Use measured values in every export. If the user explicitly asks for an extrapolation, label it separately and show the assumptions.
+Show the measured dates, sessions, subagent sessions, active days, longest streak and token counts. Include the breakdown by agent and model. Describe gaps in coverage without naming log or pricing sources. Show how many measured tokens have a price. Give the rate date, currency and exchange rate when supplied. Label the estimate as API value. Show actual spending only when supplied. Display all money amounts to exactly two decimal places. Use “Unknown” in the user's language for unavailable counts. Use measured values in every export. If the user explicitly asks for an extrapolation, label it separately and show the assumptions.
 
-Then ask which formats they want. Offer standalone HTML, PDF, PNG cards, and a Claude Artifact if available. Allow more than one choice. If the user already gave their choices, show the figures first and use those choices.
+Then ask which formats they want. Suggest PNG cards for social media. Offer standalone HTML, PDF, PNG cards, and a Claude Artifact if available. Allow more than one choice. You may offer to add a project breakdown. If the user already gave their format choices, show the figures first and use those choices.
 
 ## 3. Export
 
-Use the same summary for each format. Follow any brand guidelines the user provides. Use the bundled layout by default. Keep the report readable on a phone. Keep its fonts, styles and any images self-contained.
+Use the same summary for each format. Leave project counts, anonymized project entries and project names out of every export unless the user explicitly asks to include projects. Having project data in the summary does not give permission to show it. Omit log and pricing sources from all exported pages, PDFs, PNGs and Artifacts. Follow any brand guidelines the user provides. Use the bundled layout by default. Keep the report readable on a phone. Keep its fonts, styles and any images self-contained.
 
 On a machine with Python, use the bundled `scripts/report.py`. Repeat `--format` for each requested file type. Use `--language en` or `--language nl` as appropriate. For another language, translate the `en` labels in `scripts/report_labels.json` into a JSON object with a `labels` map and pass it with `--translation PATH --language TAG`. For simple branding use `--title` and `--accent`. For PDF or PNG, use Playwright with Chromium. The PNG cards are 2160 × 2700 pixels.
 
 ```sh
 python scripts/report.py --summary summary.json --output-dir output --format html --format pdf --format png --language en
 ```
+
+Use a fresh output directory for each run. Add `--include-projects` only if the user explicitly asks to include projects in the report.
 
 Where Claude Artifacts are available, create an HTML Artifact from the same data and use the exact same values and units. If the host cannot run the exporter, create the HTML from the summary in the user's language. If PDF or PNG is unavailable, give the HTML and link to the [local export steps](https://github.com/dutchbase/ai-year-in-review#export-on-your-computer). Return links to the files you made.
